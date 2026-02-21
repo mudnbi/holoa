@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="glass-card table-section">
+    <div class="section-header">
+        <h3 data-i18n="navPayment">Unpaid Payments</h3>
+        <input type="text" id="paySearch" class="search-bar" data-i18n-placeholder="searchPlaceholder"
+            placeholder="Search (ID, Plate)...">
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="payTable">
+            <thead>
+                <tr>
+                    <th data-i18n="colID">Car ID</th>
+                    <th data-i18n="colPlate">Plate Number</th>
+                    <th data-i18n="colOwner">Owner Name</th>
+                    <th data-i18n="colTotalUnpaid">Total Unpaid ($)</th>
+                    <th data-i18n="colActions">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Populated by JS -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        loadPayments();
+
+        document.getElementById('paySearch').addEventListener('input', function (e) {
+            const term = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#payTable tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(term) ? '' : 'none';
+            });
+        });
+    });
+
+    function loadPayments() {
+        fetch('/api/cars')
+            .then(r => r.json())
+            .then(cars => {
+                const tbody = document.querySelector('#payTable tbody');
+                tbody.innerHTML = '';
+                cars.filter(c => c.total_unpaid > 0).forEach(car => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${car.id}</td>
+                            <td>${car.plate_number}</td>
+                            <td>${car.owner_name}</td>
+                            <td style="color:var(--danger-color); font-weight:bold;">$${car.total_unpaid.toFixed(2)}</td>
+                            <td>
+                                <button class="btn btn-success" onclick="markPaid(${car.id})"><i class="fa-solid fa-check"></i> <span data-i18n="payBtn">Mark Paid</span></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                applyTranslations(currentLang);
+            });
+    }
+
+    function markPaid(carId) {
+        if (confirm("Are you sure you want to mark this as paid?")) {
+            fetch(`/api/pay/${carId}`, { method: 'POST' })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.status === 'success') loadPayments();
+                });
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fa-solid fa-square-parking"></i> <span data-i18n="appTitle">Smart Park</span></h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/" class="nav-item"><i class="fa-solid fa-house"></i> <span data-i18n="navHome">Dashboard</span></a></li>
+                <li><a href="/manage" class="nav-item"><i class="fa-solid fa-users"></i> <span data-i18n="navManage">Manage Cars</span></a></li>
+                <li><a href="/payment" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> <span data-i18n="navPayment">Payments</span></a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button id="langToggle" class="btn-lang"><i class="fa-solid fa-language"></i> <span id="currentLang">EN</span></button>
+                <div class="clock" id="liveClock">00:00:00</div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="topbar">
+                <h1 data-i18n="pageTitle">Dashboard</h1>
+            </header>
+            
+            <div class="content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Translations & Main script -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

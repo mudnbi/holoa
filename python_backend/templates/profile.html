@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <div class="glass-card stat-card" style="flex-direction:column; align-items:flex-start; gap:10px;">
+        <i class="fa-solid fa-user-circle" style="font-size:4rem; color:var(--primary-color);"></i>
+        <h2 id="pName" style="margin-top:10px;">Loading...</h2>
+        <p><i class="fa-solid fa-car"></i> <span id="pPlate" style="font-weight:bold;"></span></p>
+        <p><i class="fa-solid fa-phone"></i> <span id="pPhone"></span></p>
+        <p><i class="fa-solid fa-file-invoice-dollar"></i> Total Unpaid: $<span id="pUnpaid"
+                style="color:var(--danger-color); font-weight:bold;">0.00</span></p>
+    </div>
+
+    <div class="glass-card table-section" style="grid-column: span 2;">
+        <div class="section-header">
+            <h3>Parking History</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table" id="historyTable">
+                <thead>
+                    <tr>
+                        <th data-i18n="colEntry">Entry Time</th>
+                        <th data-i18n="colExit">Exit Time</th>
+                        <th data-i18n="colDuration">Duration (min)</th>
+                        <th data-i18n="colBill">Bill ($)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const carId = urlParams.get('id');
+
+        if (carId) {
+            fetch(`/api/cars/${carId}`)
+                .then(r => r.json())
+                .then(car => {
+                    document.getElementById('pName').textContent = car.owner_name;
+                    document.getElementById('pPlate').textContent = car.plate_number;
+                    document.getElementById('pPhone').textContent = car.phone_number;
+                    document.getElementById('pUnpaid').textContent = car.total_unpaid.toFixed(2);
+                });
+
+            fetch(`/api/logs/${carId}`)
+                .then(r => r.json())
+                .then(logs => {
+                    const tbody = document.querySelector('#historyTable tbody');
+                    tbody.innerHTML = '';
+                    logs.forEach(log => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${log.entry_time}</td>
+                                <td>${log.exit_time || '-'}</td>
+                                <td>${log.duration_minutes}</td>
+                                <td>$${log.bill_amount.toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+                });
+        }
+    });
+</script>
+{% endblock %}

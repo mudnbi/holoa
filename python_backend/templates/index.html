@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Live Slots Status -->
+    <div class="glass-card stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-car-side"></i></div>
+        <div class="stat-info">
+            <h3 data-i18n="availableSlots">Available Slots</h3>
+            <p class="stat-value"><span id="liveAvailable">4</span>/<span id="liveTotal">4</span></p>
+        </div>
+    </div>
+
+    <!-- Gate Status -->
+    <div class="glass-card stat-card">
+        <div class="stat-icon gate-icon"><i class="fa-solid fa-door-open"></i></div>
+        <div class="stat-info">
+            <h3 data-i18n="gateStatus">Gate Status</h3>
+            <p class="stat-value" id="gateState">Closed</p>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card table-section">
+    <div class="section-header">
+        <h3 data-i18n="liveLog">Recent Parking Logs</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="logsTable">
+            <thead>
+                <tr>
+                    <th data-i18n="colID">ID</th>
+                    <th data-i18n="colPlate">Plate Number</th>
+                    <th data-i18n="colEntry">Entry Time</th>
+                    <th data-i18n="colExit">Exit Time</th>
+                    <th data-i18n="colDuration">Duration (min)</th>
+                    <th data-i18n="colBill">Bill ($)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Populated by JS -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Specific logic for index page
+    document.addEventListener('DOMContentLoaded', () => {
+        // Poll for live status every second
+        setInterval(() => {
+            fetch('/api/slots')
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('liveAvailable').textContent = data.available;
+                    document.getElementById('liveTotal').textContent = data.total;
+                    const gate = document.getElementById('gateState');
+                    gate.textContent = data.gate_status;
+                    if (data.gate_status === 'Open') {
+                        gate.style.color = 'var(--success-color)';
+                        document.querySelector('.gate-icon').innerHTML = '<i class="fa-solid fa-door-open"></i>';
+                    } else {
+                        gate.style.color = 'var(--text-color)';
+                        document.querySelector('.gate-icon').innerHTML = '<i class="fa-solid fa-door-closed"></i>';
+                    }
+                });
+
+            // Update Logs
+            fetch('/api/logs')
+                .then(r => r.json())
+                .then(logs => {
+                    const tbody = document.querySelector('#logsTable tbody');
+                    tbody.innerHTML = '';
+                    logs.forEach(log => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${log.id}</td>
+                                <td>${log.plate_number}</td>
+                                <td>${log.entry_time}</td>
+                                <td>${log.exit_time || '-'}</td>
+                                <td>${log.duration_minutes}</td>
+                                <td>$${log.bill_amount.toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+                });
+        }, 1500);
+    });
+</script>
+{% endblock %}

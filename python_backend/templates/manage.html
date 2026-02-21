@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="glass-card table-section">
+    <div class="section-header">
+        <h3 data-i18n="navManage">Manage Registered Cars</h3>
+        <input type="text" id="carSearch" class="search-bar" data-i18n-placeholder="searchPlaceholder"
+            placeholder="Search (ID, Plate)...">
+        <button class="btn btn-primary" onclick="showAddCarModal()"><i class="fa-solid fa-plus"></i> <span
+                data-i18n="addCarBtn">Add New Car</span></button>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="carsTable">
+            <thead>
+                <tr>
+                    <th data-i18n="colID">ID</th>
+                    <th data-i18n="colPlate">Plate Number</th>
+                    <th data-i18n="colOwner">Owner Name</th>
+                    <th data-i18n="colPhone">Phone Number</th>
+                    <th data-i18n="colActions">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Populated by JS -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Simple Add Car Modal placeholder -->
+<div id="addCarModal" class="glass-card"
+    style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:100; min-width:300px;">
+    <h3>Add Car</h3>
+    <input type="text" id="newPlate" placeholder="Plate Number"
+        style="display:block; margin:10px 0; width:100%; padding:10px;">
+    <input type="text" id="newOwner" placeholder="Owner Name"
+        style="display:block; margin:10px 0; width:100%; padding:10px;">
+    <input type="text" id="newPhone" placeholder="Phone Number"
+        style="display:block; margin:10px 0; width:100%; padding:10px;">
+    <button class="btn btn-success" onclick="addCar()">Save</button>
+    <button class="btn btn-danger" onclick="document.getElementById('addCarModal').style.display='none'">Cancel</button>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        loadCars();
+
+        document.getElementById('carSearch').addEventListener('input', function (e) {
+            const term = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#carsTable tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(term) ? '' : 'none';
+            });
+        });
+    });
+
+    function loadCars() {
+        fetch('/api/cars')
+            .then(r => r.json())
+            .then(cars => {
+                const tbody = document.querySelector('#carsTable tbody');
+                tbody.innerHTML = '';
+                cars.forEach(car => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${car.id}</td>
+                            <td>${car.plate_number}</td>
+                            <td>${car.owner_name}</td>
+                            <td>${car.phone_number}</td>
+                            <td>
+                                <a href="/profile?id=${car.id}" class="btn btn-primary" style="text-decoration:none;">Profile</a>
+                            </td>
+                        </tr>
+                    `;
+                });
+            });
+    }
+
+    function showAddCarModal() {
+        document.getElementById('addCarModal').style.display = 'block';
+    }
+
+    function addCar() {
+        const plate = document.getElementById('newPlate').value;
+        const owner = document.getElementById('newOwner').value;
+        const phone = document.getElementById('newPhone').value;
+
+        fetch('/api/cars', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plate_number: plate, owner_name: owner, phone_number: phone })
+        }).then(r => r.json()).then(res => {
+            if (res.status === 'success') {
+                document.getElementById('addCarModal').style.display = 'none';
+                loadCars();
+            } else {
+                alert('Error inserting car: ' + res.message);
+            }
+        });
+    }
+</script>
+{% endblock %}
